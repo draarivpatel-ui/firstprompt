@@ -2,9 +2,9 @@
 
 ## Current scope
 
-Five browser lessons share one deterministic local simulator. The tokenizer, weighted bigram table and fixed summary stub are teaching fixtures. Editable pricing is illustrative. Entropy and retention describe this fixture rather than measured answer quality.
+Six browser lessons share one deterministic local simulator plus a deterministic prompt analyzer. The tokenizer, weighted bigram table and fixed summary stub are teaching fixtures. Editable pricing is illustrative. Entropy and retention describe this fixture rather than measured answer quality.
 
-The page implements token inspection, seeded sampling, context truncation, structured prompt assembly and an odds lesson with distribution diagnostics, a temperature sweep and a retained-token comparison. The top-k sweep is an exported engine helper. It is not a separate page chart.
+The page implements token inspection, seeded sampling, context truncation, structured prompt assembly, an odds lesson with distribution diagnostics, a temperature sweep and a retained-token comparison, and a Prompt Lab comparing five prompt patterns on a clarity rubric, a coverage checklist, token cost and six adversarial stress checks. The lab exports a SHA-256 checksummed audit brief, bookmarks state in `#fp=` hashes and runs in-page self tests. All lab scoring is static feature detection on prompt text, never a live model probe. The top-k sweep is an exported engine helper. It is not a separate page chart.
 
 ## Repairs
 

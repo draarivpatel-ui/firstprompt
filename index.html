@@ -29,6 +29,7 @@
           <li><a href="#window">Context Window</a></li>
           <li><a href="#builder">Prompt Builder</a></li>
           <li><a href="#insights">Odds</a></li>
+          <li><a href="#promptlab">Prompt Lab</a></li>
         </ol>
       </nav>
     </div>
@@ -43,7 +44,7 @@
       </div>
       <div class="hero-meter">
         <div class="hero-stat">
-          <span class="numeral">5</span>
+          <span class="numeral">6</span>
           <span class="label">Interactive Lessons</span>
         </div>
         <div class="hero-stat">
@@ -51,7 +52,7 @@
           <span class="label">Network Calls, Ever</span>
         </div>
         <div class="hero-stat">
-          <span class="numeral" id="hero-test-count">183</span>
+          <span class="numeral" id="hero-test-count">393</span>
           <span class="label">Automated Tests Behind The Math</span>
         </div>
       </div>
@@ -388,6 +389,112 @@
         </div>
       </div>
     </section>
+
+    <!-- Lesson 6 -->
+    <section class="lesson" id="promptlab" aria-labelledby="promptlab-title">
+      <div class="frame">
+        <div class="lesson-head">
+          <span class="lesson-numeral" aria-hidden="true">6</span>
+          <div>
+            <h2 id="promptlab-title">The Prompt Lab</h2>
+          </div>
+        </div>
+
+        <div class="panel lab-panel">
+          <h3>Pick A Task And A Pattern</h3>
+          <div class="lab-pick-grid">
+            <div>
+              <label class="field-label" for="lab-task-select">Task</label>
+              <select id="lab-task-select">
+                <option value="support-reply" selected>Late Order Reply</option>
+                <option value="study-explainer">Fraction Explainer</option>
+                <option value="invoice-extract">Invoice Extraction</option>
+              </select>
+              <span class="field-help">Three realistic jobs. Every pattern writes its own prompt for the task you pick.</span>
+            </div>
+            <div>
+              <span class="field-label" id="lab-pattern-label">Pattern</span>
+              <div class="chip-set" id="lab-pattern-chips" role="group" aria-labelledby="lab-pattern-label"></div>
+              <span class="field-help">Five ways to write the same prompt, from one vague line to a production assembly.</span>
+            </div>
+          </div>
+          <pre class="prompt-preview lab-preview" id="lab-preview" aria-label="The exact prompt text under evaluation"></pre>
+          <p class="field-help">
+            The exact text the lab scores. Nothing is sent anywhere: the analyzer is a
+            deterministic static check of prompt text features, not a live model call.
+          </p>
+        </div>
+
+        <div class="panel lab-panel">
+          <h3>Five Pattern Scorecard</h3>
+          <div class="table-wrap">
+            <table class="compare-table lab-compare-table">
+              <thead>
+                <tr><th scope="col">Pattern</th><th scope="col">Clarity /100</th><th scope="col">Coverage</th><th scope="col">Tokens</th><th scope="col">Est. Cost</th><th scope="col">Defense</th><th scope="col">Score /1k tok</th></tr>
+              </thead>
+              <tbody id="lab-compare-body"></tbody>
+            </table>
+          </div>
+          <p class="field-help" id="lab-compare-note"></p>
+        </div>
+
+        <div class="lab-duo">
+          <div class="panel">
+            <h3>Rubric Breakdown</h3>
+            <div class="rubric-list" id="lab-rubric-list"></div>
+            <p class="field-help" id="lab-rubric-note"></p>
+          </div>
+          <div class="panel">
+            <h3>Quality Vs Token Budget</h3>
+            <svg id="lab-tradeoff-svg" viewBox="0 0 520 250" role="img" aria-label="Clarity score and defense pass rate for the five prompt patterns, ordered by token count"></svg>
+            <p class="field-help" id="lab-tradeoff-note"></p>
+          </div>
+        </div>
+
+        <div class="panel lab-panel">
+          <h3>Six Adversarial Stress Tests</h3>
+          <div class="attack-grid" id="lab-attack-grid"></div>
+          <p class="field-help" id="lab-attack-note"></p>
+        </div>
+
+        <div class="lab-duo">
+          <div class="panel">
+            <h3>Audit Brief Export</h3>
+            <div class="lab-btn-row">
+              <button class="btn" id="lab-export-json" type="button">JSON</button>
+              <button class="btn" id="lab-export-csv" type="button">CSV</button>
+              <button class="btn" id="lab-export-md" type="button">Markdown</button>
+              <button class="btn btn-quiet" id="lab-export-copy" type="button">Copy Export</button>
+            </div>
+            <p class="checksum-line">Checksum <code id="lab-checksum">build an export to see it</code></p>
+            <div class="lab-btn-row">
+              <button class="btn btn-quiet" id="lab-verify-btn" type="button">Verify Last Export</button>
+              <button class="btn btn-quiet" id="lab-tamper-btn" type="button">Tamper Demo</button>
+              <button class="btn btn-quiet" id="lab-bookmark-btn" type="button">Bookmark This View</button>
+            </div>
+            <p class="field-help" id="lab-verify-note"></p>
+            <p class="field-help" id="lab-bookmark-note"></p>
+            <p class="field-help">
+              The checksum is an unkeyed SHA-256 digest computed in this page. It detects
+              edits to the brief; it is not a signature and it proves authorship of nothing.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Run Self Tests</h3>
+            <button class="btn btn-primary" id="lab-selftest-btn" type="button">Run Self Tests</button>
+            <p class="selftest-summary" id="lab-selftest-summary">Twelve checks cover the rubric bounds, the hardening invariant, the tokenizer, CSV escaping, tamper detection and the SHA-256 vectors.</p>
+            <ol class="selftest-list" id="lab-selftest-list"></ol>
+          </div>
+        </div>
+
+        <p class="aside-note">
+          <strong>Honest scope.</strong> Every score here is a deterministic static check of
+          prompt text features under the rules written in <code>js/prompt-lab.js</code>. No
+          model is probed, no text leaves the page, and a passing check is evidence that a
+          countermeasure is written down, not a guarantee about real model behavior.
+        </p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -403,5 +510,6 @@
   </footer>
 
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/prompt-lab-ui.js"></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import * as simulator from '../../js/simulator.js';
+import * as promptlab from '../../js/prompt-lab.js';
 
 class Element {
   constructor(tag = 'div') {
@@ -57,4 +58,35 @@ export function mountPage({ clipboard, copyResult = false } = {}) {
   vm.runInNewContext(source, { document, simulator, navigator: { clipboard },
     window: { clearTimeout() {}, setTimeout() { return 1; } } }, { filename: 'app.js' });
   return { nodes, radios, document };
+}
+
+export function mountLab({ clipboard, hash = '', history } = {}) {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  const nodes = {};
+  for (const match of html.matchAll(/<([a-z]+)\b([^>]*\bid="([^"]+)"[^>]*)>/g)) {
+    const element = new Element(match[1]);
+    element.value = /\bvalue="([^"]*)"/.exec(match[2])?.[1] || '';
+    element.checked = /\bchecked\b/.test(match[2]);
+    nodes[match[3]] = element;
+  }
+  const selected = /<select\b[^>]*\bid="lab-task-select"[\s\S]*?<option\b[^>]*\bselected[^>]*\bvalue="([^"]+)"/.exec(html)
+    || /id="lab-task-select"[\s\S]*?<option\b[^>]*\bvalue="([^"]+)"/.exec(html);
+  nodes['lab-task-select'].value = selected ? selected[1] : '';
+  const document = {
+    body: new Element('body'),
+    getElementById: (id) => nodes[id],
+    querySelector: () => new Element(),
+    querySelectorAll: () => [],
+    createElement: (tag) => new Element(tag),
+    createTextNode: (text) => { const node = new Element(); node.textContent = text; return node; }
+  };
+  const location = { hash };
+  const historyStub = history || { replaceState(state, title, url) { this.lastUrl = url; } };
+  const source = readFileSync(new URL('../../js/prompt-lab-ui.js', import.meta.url), 'utf8')
+    .replace(/import\s*\{([\s\S]*?)\}\s*from\s*"\.\/simulator\.js";/, 'const {$1} = simulator;')
+    .replace(/import\s*\{([\s\S]*?)\}\s*from\s*"\.\/prompt-lab\.js";/, 'const {$1} = promptlab;');
+  vm.runInNewContext(source, { document, simulator, promptlab, navigator: { clipboard },
+    location, history: historyStub,
+    window: { clearTimeout() {}, setTimeout() { return 1; } } }, { filename: 'prompt-lab-ui.js' });
+  return { nodes, document, location, history: historyStub };
 }

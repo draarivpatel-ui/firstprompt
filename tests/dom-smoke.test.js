@@ -54,7 +54,7 @@ test('DOM Smoke 06: index.html contains exactly one <h1> element', () => {
 
 test('DOM Smoke 07: heading hierarchy in index.html never skips levels', () => {
   const levels = [...indexHtml.matchAll(/<h([1-6])\b/gi)].map((m) => Number(m[1]));
-  assert.equal(levels.length, 12);
+  assert.equal(levels.length, 20);
   assert.equal(levels[0], 1);
   for (let i = 1; i < levels.length; i += 1) {
     assert.ok(
