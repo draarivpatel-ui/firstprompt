@@ -71,7 +71,10 @@ function renderComparison() {
   compareBody.textContent = "";
   for (const row of rows) {
     const tr = document.createElement("tr");
-    if (row.patternId === state.patternId) tr.className = "lab-row-selected";
+    if (row.patternId === state.patternId) {
+      tr.className = "lab-row-selected";
+      tr.setAttribute("aria-current", "true");
+    }
     const cells = [
       row.patternName,
       String(row.clarity),

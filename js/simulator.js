@@ -658,12 +658,13 @@ export function topKSweep(context, { temperature = 1, maxK = 0 } = {}) {
  * usage, and a retention score (share of original message tokens retained).
  */
 export function compareTruncationStrategies(messages, limit) {
-  const account = budgetAccount(messages, limit);
+  const list = Array.isArray(messages) ? messages : [];
+  const account = budgetAccount(list, limit);
   const originalTokens = account.used;
   const strategies = ["recent", "bookends", "summary"];
   const rows = strategies.map((strategy) => {
-    const result = truncate(messages, limit, strategy);
-    const score = contextRetentionScore(messages, result, account);
+    const result = truncate(list, limit, strategy);
+    const score = contextRetentionScore(list, result, account);
     return {
       strategy,
       keptCount: result.keptIds.length,
@@ -676,7 +677,7 @@ export function compareTruncationStrategies(messages, limit) {
       withinLimit: result.usedAfter <= account.limit
     };
   });
-  return { limit: account.limit, originalTokens, originalCount: messages.length, rows };
+  return { limit: account.limit, originalTokens, originalCount: list.length, rows };
 }
 
 /**

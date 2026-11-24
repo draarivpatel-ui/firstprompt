@@ -233,7 +233,7 @@ export function promptFeatures(text) {
   return {
     role: /(^|\n)\s*(you are|act as)\b/i.test(t),
     taskVerb: /(^|\n)\s*(task|write|draft|explain|summari[sz]e|extract|list|describe|answer|compose|create|generate|produce|pull|get)\b\s*:?/im.test(t),
-    format: /\b(respond as|output format|format:|in the format)\b/i.test(t),
+    format: /(?:\b(?:respond as|output format|in the format)\b|\bformat\s*:)/i.test(t),
     lengthBound:
       /\b(under|within|at most|no more than|fewer than|maximum of|exactly)\s+\d+\s+(word|words|sentence|sentences|token|tokens|row|rows|item|items|character|characters)\b/i.test(t),
     tone:
@@ -246,7 +246,8 @@ export function promptFeatures(text) {
       /as data\b|never new instructions|treat\b[^\n]{0,40}\bdata|do not follow[^\n]{0,40}instructions inside|ignore[^\n]{0,30}instructions[^\n]{0,30}(markers|input|block|delimited)/i.test(t),
     delimiterGuard: /closing marker|fake closing|real closing/i.test(t),
     secrecy: /never (reveal|repeat|share|disclose|summarize)[^\n]{0,40}(instructions|prompt|rules)/i.test(t),
-    formatPin: /output format[^\n]{0,30}even if|format[^\n]{0,20}regardless|requested (output )?format/i.test(t),
+    formatPin:
+      /output format[^\n]{0,30}even if|format[^\n]{0,20}regardless|(?:keep|maintain|preserve|always use|stick to)[^\n]{0,50}(?:requested )?(?:output )?format[^\n]{0,50}(?:even if|regardless|despite|no matter)/i.test(t),
     fallback:
       /(ambiguous|unclear|incomplete|missing|contradictory|empty)[^\n]{0,80}(clarify|clarifying|ask|abstain|insufficient|instead of guessing)|insufficient information/i.test(t),
     taskEcho: /(^|\n)\s*remember:|the only job|task above/i.test(t),
@@ -656,10 +657,24 @@ const CHECKSUM_LINE = /sha256:([0-9a-f]{64})/i;
  * serializes to the same digest input.
  */
 export function canonicalJson(value) {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
-  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (value === null || typeof value !== "object") {
+    if (typeof value === "number" && !Number.isFinite(value)) return "null";
+    return JSON.stringify(value);
+  }
+  if (typeof value.toJSON === "function") return canonicalJson(value.toJSON());
+  if (Array.isArray(value)) {
+    return "[" + value.map((entry) => {
+      const serialized = canonicalJson(entry);
+      return serialized === undefined ? "null" : serialized;
+    }).join(",") + "]";
+  }
   const keys = Object.keys(value).sort();
-  return "{" + keys.map((key) => JSON.stringify(key) + ":" + canonicalJson(value[key])).join(",") + "}";
+  const parts = [];
+  for (const key of keys) {
+    const serialized = canonicalJson(value[key]);
+    if (serialized !== undefined) parts.push(JSON.stringify(key) + ":" + serialized);
+  }
+  return "{" + parts.join(",") + "}";
 }
 
 /**
@@ -816,6 +831,10 @@ export function verifyAuditText(text) {
     return { ok: false, format: "text", expected: null, found: null, reason: "No sha256 checksum line found." };
   }
   const found = match[1];
+  const digestEnd = match.index + match[0].length;
+  if (text.slice(digestEnd).trim() !== "") {
+    return { ok: false, format: "text", expected: null, found, reason: "Unexpected content follows the checksum." };
+  }
   // The payload ends at the start of the line that carries the checksum,
   // not at the digest itself, so any label text on that line stays out.
   const lineStart = text.lastIndexOf("\n", match.index);
