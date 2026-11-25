@@ -404,7 +404,9 @@ select:focus-visible {
 }
 
 input[type="range"] {
-  width: 100%;
+  display: block;
+  max-width: 100%;
+  width: calc(100% - 2px);
   accent-color: var(--accent);
   height: 28px;
   cursor: pointer;
