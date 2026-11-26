@@ -740,7 +740,10 @@ export function exportAuditJson(report) {
  */
 export function csvEscape(value) {
   let out = value === null || value === undefined ? "" : String(value);
-  if (/^[=+\-@\t\r]/.test(out) || /^[\s]+[=+\-@]/.test(out)) {
+  const lead = (/^[\s\p{Cf}\p{Cc}]*/u.exec(out) || [""])[0];
+  const first = out.charAt(lead.length);
+  const plainNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(out.slice(lead.length));
+  if (lead.length > 0 || (first !== "" && "=+-@".indexOf(first) !== -1 && !(first === "-" && plainNumber))) {
     out = "'" + out;
   }
   if (/[",\n\r]/.test(out)) {

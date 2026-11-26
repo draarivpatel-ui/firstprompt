@@ -338,8 +338,9 @@ test("csvEscape guards a leading plus sign", () => {
   assert.equal(csvEscape("+44123"), "'+44123");
 });
 
-test("csvEscape guards a leading minus sign", () => {
-  assert.equal(csvEscape("-99"), "'-99");
+test("csvEscape preserves a plain negative number but guards a minus expression", () => {
+  assert.equal(csvEscape("-99"), "-99");
+  assert.equal(csvEscape("-99x"), "'-99x");
 });
 
 test("csvEscape guards a leading at sign", () => {
