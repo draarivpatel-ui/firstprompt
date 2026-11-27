@@ -38,4 +38,12 @@ test('static accessibility and print integrity', () => {
   assert.match(printCss, /max-height:\s*none !important/, 'print keeps scrollable content unclipped');
   assert.match(printCss, /overflow:\s*visible !important/, 'print makes clipped overflow visible');
 
+  const html = read('index.html');
+  const csp = (html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/) || [])[1] || '';
+  assert.match(csp, /default-src 'none'/, 'CSP denies unspecified resource types');
+  assert.match(csp, /script-src 'self' file:/, 'CSP permits only local scripts');
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/, 'CSP does not allow inline scripts');
+  assert.match(csp, /object-src 'none'/, 'CSP blocks object embeds');
+  assert.match(csp, /base-uri 'none'/, 'CSP blocks base URL rewriting');
+
 });
