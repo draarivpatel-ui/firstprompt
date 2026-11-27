@@ -652,26 +652,32 @@ const AUDIT_SCHEMA = "firstprompt-audit/1";
 const CHECKSUM_TAG = "firstprompt-audit-sha256";
 const CHECKSUM_LINE = /sha256:([0-9a-f]{64})/i;
 
+const CANONICAL_JSON_MAX_DEPTH = 64;
+
 /**
  * Stable JSON stringify with sorted object keys, so a given report always
- * serializes to the same digest input.
+ * serializes to the same digest input. Input deeper than 64 nested containers
+ * is rejected instead of recursing without bound.
  */
-export function canonicalJson(value) {
+export function canonicalJson(value, depth = 0) {
+  if (depth > CANONICAL_JSON_MAX_DEPTH) {
+    throw new TypeError("canonicalJson input is too deeply nested");
+  }
   if (value === null || typeof value !== "object") {
     if (typeof value === "number" && !Number.isFinite(value)) return "null";
     return JSON.stringify(value);
   }
-  if (typeof value.toJSON === "function") return canonicalJson(value.toJSON());
+  if (typeof value.toJSON === "function") return canonicalJson(value.toJSON(), depth + 1);
   if (Array.isArray(value)) {
     return "[" + value.map((entry) => {
-      const serialized = canonicalJson(entry);
+      const serialized = canonicalJson(entry, depth + 1);
       return serialized === undefined ? "null" : serialized;
     }).join(",") + "]";
   }
   const keys = Object.keys(value).sort();
   const parts = [];
   for (const key of keys) {
-    const serialized = canonicalJson(value[key]);
+    const serialized = canonicalJson(value[key], depth + 1);
     if (serialized !== undefined) parts.push(JSON.stringify(key) + ":" + serialized);
   }
   return "{" + parts.join(",") + "}";
@@ -824,7 +830,12 @@ export function verifyAuditText(text) {
     if (!found) {
       return { ok: false, format: "json", expected: null, found: null, reason: "No checksum field in the JSON." };
     }
-    const expected = auditChecksum(parsed);
+    let expected;
+    try {
+      expected = auditChecksum(parsed);
+    } catch {
+      return { ok: false, format: "json", expected: null, found, reason: "The JSON payload is too deeply nested to verify." };
+    }
     return expected === found
       ? { ok: true, format: "json", expected, found, reason: "Checksum matches the payload." }
       : { ok: false, format: "json", expected, found, reason: "Checksum mismatch. The payload was edited." };

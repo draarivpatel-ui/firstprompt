@@ -337,8 +337,9 @@ export function applyTemperature(dist, temperature) {
   const maximum = logs.reduce((a, b) => Math.max(a, b), -Infinity);
   if (maximum === -Infinity) return dist.map((entry) => ({ ...entry, prob: 0 }));
   if (t === Infinity) {
-    const uniform = 1 / dist.length;
-    return dist.map((entry) => ({ ...entry, prob: uniform }));
+    const positiveCount = logs.filter((value) => Number.isFinite(value)).length;
+    const uniform = 1 / positiveCount;
+    return dist.map((entry, i) => ({ ...entry, prob: Number.isFinite(logs[i]) ? uniform : 0 }));
   }
   if (!Number.isFinite(t) || t <= 0) {
     const best = logs.indexOf(maximum);

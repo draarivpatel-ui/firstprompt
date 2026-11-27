@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { mountPage } from "./helpers/dom.js";
 import {
@@ -485,18 +486,32 @@ test("no inline event handlers are present in the markup", () => {
   assert.equal(/\son[a-z]+\s*=/i.test(indexHtml), false);
 });
 
-test("the hero test numeral never exceeds the real test count", () => {
-  const testsDir = path.join(repoRoot, "tests");
-  let realCount = 0;
-  for (const file of fs.readdirSync(testsDir)) {
-    if (!/\.test\.(?:js|cjs)$/.test(file)) continue;
-    const src = fs.readFileSync(path.join(testsDir, file), "utf8");
-    realCount += (src.match(/\btest\s*\(/g) || []).length;
-  }
-  const claimed = Number(/id="hero-test-count">(\d+)/.exec(indexHtml)?.[1]);
-  assert.ok(Number.isInteger(claimed) && claimed > 0);
-  assert.ok(claimed <= realCount, `hero claims ${claimed} tests but only ${realCount} exist`);
-});
+const COUNT_PROBE_ENV = "FIRSTPROMPT_COUNT_PROBE";
+
+function countSuiteWithoutGuard() {
+  const env = { ...process.env, [COUNT_PROBE_ENV]: "1" };
+  delete env.NODE_TEST_CONTEXT;
+  delete env.NODE_UNIQUE_ID;
+  const result = spawnSync(
+    process.execPath,
+    ["--test", "tests/"],
+    { cwd: repoRoot, env, encoding: "utf8", timeout: 60000, maxBuffer: 4 * 1024 * 1024 }
+  );
+  const output = String(result.stdout || "") + String(result.stderr || "");
+  const match = /^(?:ℹ|#) tests (\d+)\s*$/m.exec(output);
+  assert.ok(match, `the runner reported a suite count\n${output.slice(-600)}`);
+  assert.equal(result.status, 0, "the probe suite must pass");
+  return Number(match[1]);
+}
+
+if (!process.env[COUNT_PROBE_ENV]) {
+  test("the hero test numeral exactly matches the live runner count", () => {
+    const realCount = countSuiteWithoutGuard() + 1;
+    const claimed = Number(/id="hero-test-count">(\d+)/.exec(indexHtml)?.[1]);
+    assert.ok(Number.isInteger(claimed) && claimed > 0);
+    assert.equal(claimed, realCount, `hero claims ${claimed} tests but the runner reports ${realCount}`);
+  });
+}
 
 /* ---------------- pass 2 regression: reproduced adversarial defects ---------------- */
 
@@ -565,6 +580,18 @@ test("positive infinite temperature flattens to uniform, not greedy", () => {
   const last = sweep.points[sweep.points.length - 1];
   assert.equal(last.support, raw.length);
   approx(last.topProb, 1 / raw.length, 1e-6);
+});
+
+test("infinite temperature preserves zero probability support", () => {
+  const shaped = applyTemperature([
+    { word: "yes", prob: 0.75 },
+    { word: "never", prob: 0 },
+    { word: "also", prob: 0.25 }
+  ], Infinity);
+  assert.equal(shaped[0].prob, 0.5);
+  assert.equal(shaped[1].prob, 0);
+  assert.equal(shaped[2].prob, 0.5);
+  assert.equal(shaped.reduce((sum, entry) => sum + entry.prob, 0), 1);
 });
 
 test("tokenizer keeps emoji and common short words whole", () => {

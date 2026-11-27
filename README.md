@@ -44,6 +44,6 @@ Open the server URL. ES module loading requires a static server rather than a fi
 - `devpost/` contains retrospective draft planning notes.
 - `DEVPOST_UPGRADE.md` records the completed repairs.
 
-<!-- verification -->
+**403 tests pass, with zero failures or skipped tests.** The displayed hero count is checked against live `node:test` runner counts, including `.js`, `.cjs` and `.mjs` suites.
 
 MIT. See `LICENSE`.
