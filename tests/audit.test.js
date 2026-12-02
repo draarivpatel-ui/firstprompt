@@ -120,9 +120,9 @@ test("canonicalJson serializes primitives like JSON.stringify", () => {
 test("hostile deeply nested JSON cannot crash verification", () => {
   let nested = "0";
   for (let i = 0; i < 5000; i += 1) nested = `{"a":${nested}}`;
-  const parsed = JSON.parse(nested);
-  parsed.checksum = "0".repeat(64);
-  const result = verifyAuditText(JSON.stringify(parsed));
+  const checksum = "0".repeat(64);
+  const hostileText = `{"checksum":"${checksum}",` + nested.slice(1);
+  const result = verifyAuditText(hostileText);
   assert.equal(result.ok, false);
   assert.match(result.reason, /too deeply nested/);
 
