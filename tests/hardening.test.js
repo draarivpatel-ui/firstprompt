@@ -494,7 +494,7 @@ function countSuiteWithoutGuard() {
   delete env.NODE_UNIQUE_ID;
   const result = spawnSync(
     process.execPath,
-    ["--test", "tests/"],
+    ["--test"],
     { cwd: repoRoot, env, encoding: "utf8", timeout: 60000, maxBuffer: 4 * 1024 * 1024 }
   );
   const output = String(result.stdout || "") + String(result.stderr || "");
