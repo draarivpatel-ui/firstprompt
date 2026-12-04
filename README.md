@@ -2,6 +2,11 @@
 
 An interactive primer on tokenization, next-word sampling, context limits and prompt assembly. Every result comes from a deterministic local simulator. The tokenizer and bigram table are teaching fixtures, and no hosted model is contacted.
 
+## Demo
+
+- [Open the live demo](https://aariv.xyz/firstprompt/)
+- [Watch the local demo video](video/demo.mp4)
+
 ## Six lessons
 
 1. Edit text, inspect rule-based token pieces, and calculate cost from an illustrative price you enter.
