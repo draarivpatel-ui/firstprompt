@@ -642,6 +642,89 @@ function renderInsights() {
 
 insightSweepSteps.addEventListener("input", renderInsightSweep);
 
+const judgeDemoBtn = $("judge-demo-btn");
+const judgeProofLead = $("judge-proof-lead");
+const judgeMetricTokens = $("judge-metric-tokens");
+const judgeMetricOdds = $("judge-metric-odds");
+const judgeMetricDraw = $("judge-metric-draw");
+const judgeMetricContext = $("judge-metric-context");
+
+const strategyLabels = {
+  recent: "Recent First",
+  bookends: "Keep The Opener",
+  summary: "Summarize The Middle"
+};
+
+function runJudgeDemo() {
+  judgeDemoBtn.disabled = true;
+  try {
+    tokenInput.value = "A clear prompt tells the model who to be, what to do, and how to answer.";
+    priceInput.value = "0.0000001";
+
+    tempState.temperature = 0.8;
+    tempState.topKValue = 4;
+    tempState.seed = 42;
+    tempState.lastWord = "the";
+    tempSlider.value = "0.8";
+    topkSlider.value = "4";
+    seedInput.value = "42";
+    Array.from(startChips.children).forEach((child, index) => {
+      child.setAttribute("aria-pressed", String(index === 0));
+    });
+
+    resetConversation();
+    limitSelect.value = "64";
+    for (const input of strategyInputs) {
+      input.checked = input.value === "bookends";
+    }
+    addMessage("user", QUESTIONS[chat.questionIndex % QUESTIONS.length]);
+    chat.questionIndex += 1;
+    addMessage("assistant", REPLIES[chat.replyIndex % REPLIES.length]);
+    chat.replyIndex += 1;
+    fillExample();
+
+    renderTokens();
+    renderTemperaturePanel();
+    renderSamples();
+    renderWindow();
+    renderBuilder();
+    renderInsights();
+
+    const demoTokens = tokenize(tokenInput.value);
+    const demoCost = tokenCost(demoTokens, Number(priceInput.value));
+    const demoDistribution = shapedDistribution(tempState.lastWord, tempState.temperature, tempState.topKValue);
+    const diagnostics = distributionDiagnostics(demoDistribution);
+    const draw = generate(tempState.lastWord, {
+      temperature: tempState.temperature,
+      topKValue: tempState.topKValue,
+      maxWords: 8,
+      seed: tempState.seed
+    });
+    const comparison = compareTruncationStrategies(chat.messages, Number(limitSelect.value));
+    const best = comparison.rows.reduce((winner, row) =>
+      row.retentionScore > winner.retentionScore ? row : winner, comparison.rows[0]);
+    const recent = comparison.rows.find((row) => row.strategy === "recent") || comparison.rows[0];
+    const assembled = assemblePrompt({
+      role: roleInput.value,
+      task: taskInput.value,
+      constraints: constraintsInput.value,
+      format: formatSelect.value
+    });
+    const promptTokens = countTokens(assembled.text);
+    const bestLabel = strategyLabels[best.strategy] || best.strategy;
+
+    judgeMetricTokens.textContent = `${demoTokens.length} tokens, ${formatMoney(demoCost)}`;
+    judgeMetricOdds.textContent = `${diagnostics.entropyBits.toFixed(2)} bits entropy, ${diagnostics.entropySupport.toFixed(2)} word support`;
+    judgeMetricDraw.textContent = `seed ${tempState.seed}: "${tempState.lastWord} ${draw.words.join(" ")}"`;
+    judgeMetricContext.textContent = `${bestLabel} wins, ${(best.retentionScore * 100).toFixed(0)}% vs ${(recent.retentionScore * 100).toFixed(0)}% recent`;
+    judgeProofLead.textContent = `Proof complete: the local engine computed every figure and assembled a ${promptTokens} token prompt; the lessons below now show the same scenario.`;
+  } finally {
+    judgeDemoBtn.disabled = false;
+  }
+}
+
+judgeDemoBtn.addEventListener("click", runJudgeDemo);
+
 /* ------------------------------------------------------------------ */
 /* Boot                                                                */
 /* ------------------------------------------------------------------ */

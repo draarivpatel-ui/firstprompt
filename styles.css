@@ -131,6 +131,15 @@ kbd {
   top: var(--space-4);
 }
 
+.noscript-note {
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-align: center;
+}
+
 /* ---------------- layout frame ---------------- */
 
 .frame {
@@ -216,6 +225,55 @@ kbd {
   color: var(--accent);
 }
 
+.hero-problem {
+  margin-top: var(--space-5);
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.judge-proof {
+  margin-top: var(--space-5);
+  max-width: 72rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--wash);
+  padding: var(--space-4);
+}
+
+.judge-proof-lead {
+  margin-bottom: var(--space-4);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.judge-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.judge-metrics div {
+  border-left: 1px solid var(--line);
+  padding-left: var(--space-3);
+}
+
+.judge-metrics dt {
+  color: var(--ink-faint);
+  font-size: 0.82rem;
+}
+
+.judge-metrics dd {
+  margin: var(--space-1) 0 0;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
 .hero-lede {
   margin-top: var(--space-5);
   max-width: var(--measure);
@@ -235,6 +293,10 @@ kbd {
 .hero-note {
   font-size: 0.92rem;
   color: var(--ink-faint);
+}
+
+.field-help-tight {
+  margin-top: 4px;
 }
 
 .hero-meter {
@@ -1485,6 +1547,10 @@ input[type="checkbox"] {
     grid-template-columns: 1fr;
   }
 
+  .judge-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .lesson-nav {
     margin-left: 0;
   }
@@ -1523,6 +1589,10 @@ input[type="checkbox"] {
 
   .meter {
     height: 36px;
+  }
+
+  .judge-metrics {
+    grid-template-columns: 1fr;
   }
 }
 

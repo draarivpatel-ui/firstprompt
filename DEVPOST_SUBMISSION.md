@@ -4,6 +4,10 @@
 - [Watch the local demo video](video/demo.mp4)
 - [Read the source](https://github.com/draarivpatel-ui/firstprompt)
 
+## 30 second judge walkthrough
+
+Open the live demo and press the 1-click **Run 30s Judge Demo** button above the fold. It loads a realistic teaching scenario into the real simulator, recomputes token cost, next-word uncertainty, a seeded generation and context retention, then fills the live proof card while the lesson controls show the same state. Scroll to lesson six to inspect the prompt lab rubric and adversarial checks.
+
 ## Inspiration
 
 Tokenization, temperature, context windows and prompt structure are often introduced as abstract vocabulary. FirstPrompt was built for people meeting those ideas for the first time. The goal was to let them edit text, move controls and see deterministic cause and effect without an account or a network call.

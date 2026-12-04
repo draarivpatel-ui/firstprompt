@@ -21,7 +21,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip To The Lessons</a>
-  <noscript><p role="status" style="margin:0;padding:12px 20px;background:#f2c14e;color:#1d332b;font-weight:600;text-align:center;">FirstPrompt runs its tokenizer, temperature sampler, and context window simulator in JavaScript. Turn on JavaScript to use the interactive lessons.</p></noscript>
+  <noscript><p role="status" class="noscript-note">FirstPrompt runs its tokenizer, temperature sampler, and context window simulator in JavaScript. Turn on JavaScript to use the interactive lessons.</p></noscript>
 
   <header class="site-header">
     <div class="frame">
@@ -42,9 +42,20 @@
   <main id="main">
     <section class="hero frame" id="top" aria-labelledby="hero-title">
       <h1 id="hero-title">See How A Language Model Writes, <span class="turn">One Piece At A Time</span></h1>
+      <p class="hero-problem">New prompt writers hurt when token cost, sampling uncertainty and context loss stay invisible, so FirstPrompt computes each effect locally from editable examples with a deterministic simulator.</p>
       <div class="hero-actions">
+        <button class="btn btn-primary" id="judge-demo-btn" type="button">Run 30s Judge Demo</button>
         <a class="btn btn-primary" href="#tokens">Start Lesson One</a>
         <p class="hero-note">No sign in. No network calls. Nothing leaves this page.</p>
+      </div>
+      <div class="judge-proof" id="judge-proof" role="status" aria-live="polite" aria-atomic="true" aria-label="Judge Demo Live Proof">
+        <p class="judge-proof-lead" id="judge-proof-lead">Ready. Press the demo button to load one realistic scenario and compute every figure locally.</p>
+        <dl class="judge-metrics" aria-label="Judge Demo Metrics">
+          <div><dt>Token Cost</dt><dd id="judge-metric-tokens">Not run</dd></div>
+          <div><dt>Uncertainty</dt><dd id="judge-metric-odds">Not run</dd></div>
+          <div><dt>Seeded Draw</dt><dd id="judge-metric-draw">Not run</dd></div>
+          <div><dt>Context Verdict</dt><dd id="judge-metric-context">Not run</dd></div>
+        </dl>
       </div>
       <div class="hero-meter">
         <div class="hero-stat">
@@ -188,7 +199,7 @@
 
           <div class="panel">
             <h3>Next Word Odds</h3>
-            <p class="field-help" style="margin-top: 4px;">Simulated odds for the word after the highlighted context, reshaped by your settings.</p>
+            <p class="field-help field-help-tight">Simulated odds for the word after the highlighted context, reshaped by your settings.</p>
             <ol class="dist-list" id="dist-list"></ol>
             <p class="dist-caption" id="dist-caption"></p>
 
