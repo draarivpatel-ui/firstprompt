@@ -14,7 +14,7 @@
 
 Run the full suite with `npm test`.
 
-**403 tests pass, with zero failures or skipped tests.** The hero count is locked to live `node:test` runner counts across every `.js`, `.cjs` and `.mjs` suite.
+**404 tests pass, with zero failures or skipped tests.** The hero count is locked to live `node:test` runner counts across every `.js`, `.cjs` and `.mjs` suite.
 
 The checked-in content scanner is proven with constructed probes. It scans all working-tree text, including its own tests, for prohibited punctuation, names, private fields and temporary output. Forbidden probes are assembled from character codes.
 
